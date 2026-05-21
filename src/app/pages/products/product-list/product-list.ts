@@ -59,7 +59,7 @@ export class ProductList {
     return deeplink.replace(/^abamobilebank:\/\//, 'https://');
   }
 
-  openDeeplink(deeplink: string): boolean {
+  openDeeplink(deeplink: string): boolean { 
     const httpsUrl = this.toHttpsUrl(deeplink);
     if (!httpsUrl) return false;
 
