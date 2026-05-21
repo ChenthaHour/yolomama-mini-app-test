@@ -34,7 +34,7 @@ export class ProductList {
 
   ngOnInit() {
     // this.saveUserToken(); 
-    
+
     // this.LoadTelegramUserInfo();
     this.hideBackButton();
     // this.cartService.clear();
@@ -42,16 +42,40 @@ export class ProductList {
     console.log('data added', this.cartService.getCart())
 
     const url = "abamobilebank://ababank.com?type=payway&qrcode=00020101021230510016abaakhppxxx%40abaa01153260423164319600208ABA+Bank5204787653038405406264.005802KH5915GOMAMA+PLAY+SHV6014SIHANOUK+VILLE6226050701260940711202605003709975001317793342171520113177933451764467170013F1BF016411FDA6804PQRA6908purchase6304C361"
-    this.tryAbaWithKhqrFallback(url);
+    // this.tryAbaWithKhqrFallback(url);
 
+    this.openDeeplink(url)
 
     // const usertoken = this.telegramService.getWebApp().initData;
     // this.tgInfo = usertoken;
     // console.log('tg info', this.tgInfo)
   }
 
-    //Function open deeplink with ABA Mobile, if failed open KHQR
-  tryAbaWithKhqrFallback(deeplink:any) {
+
+  // payment.service.ts
+   toHttpsUrl(deeplink: string): string | null {
+    if (!deeplink) return null;
+    console.log('Original deeplink:', deeplink.replace(/^abamobilebank:\/\//, 'https://'));
+    return deeplink.replace(/^abamobilebank:\/\//, 'https://');
+  }
+
+  openDeeplink(deeplink: string): boolean {
+    const httpsUrl = this.toHttpsUrl(deeplink);
+    if (!httpsUrl) return false;
+
+    console.log('Attempting to open URL:', httpsUrl);
+    const tg = this.telegramService.getWebApp();
+    if (!tg?.openLink) return false;
+
+    tg.openLink(httpsUrl, { try_instant_view: false });
+    return true;
+  }
+
+
+
+
+  //Function open deeplink with ABA Mobile, if failed open KHQR
+  tryAbaWithKhqrFallback(deeplink: any) {
     const tg = this.telegramService.getWebApp();
     let appOpened = false;
 
@@ -94,15 +118,15 @@ export class ProductList {
 
   saveUserToken() {
 
-      // const initData = this.telegramService.getWebApp().initData;
-      const initData = 'query_id=AAG7AlRrAAAAALsCVGu8u1XV&user=%7B%22id%22%3A1800667835%2C%22first_name%22%3A%22Hour%20Chentha%22%2C%22last_name%22%3A%22-%20%E1%9E%A0%E1%9F%8A%E1%9E%BD%E1%9E%9A%20%E1%9E%85%E1%9E%B7%E1%9E%93%E1%9F%92%E1%9E%90%E1%9E%B6%22%2C%22username%22%3A%22Hour_Chentha%22%2C%22language_code%22%3A%22en%22%2C%22allows_write_to_pm%22%3Atrue%2C%22photo_url%22%3A%22https%3A%5C%2F%5C%2Ft.me%5C%2Fi%5C%2Fuserpic%5C%2F320%5C%2FWPJ2z4bxPl8diYtCXEr6rVUrCkaUI1AHAMcH3ZnHnOo.svg%22%7D&auth_date=1778827026&signature=Tcx2JAXKGPjXOd67twsaO-h4m7EKb4JJtQySW5bgSFm1yli15As7EoH1JSx1FqrtA-jkTCNE71WmMvvcBau8Dw&hash=b0bb5fb71d8679de45a0bb8c253a1bd4e1cbdb46469ff85a2d80cb3e5155fe58'; 
-      console.log('init data', initData)
+    // const initData = this.telegramService.getWebApp().initData;
+    const initData = 'query_id=AAG7AlRrAAAAALsCVGu8u1XV&user=%7B%22id%22%3A1800667835%2C%22first_name%22%3A%22Hour%20Chentha%22%2C%22last_name%22%3A%22-%20%E1%9E%A0%E1%9F%8A%E1%9E%BD%E1%9E%9A%20%E1%9E%85%E1%9E%B7%E1%9E%93%E1%9F%92%E1%9E%90%E1%9E%B6%22%2C%22username%22%3A%22Hour_Chentha%22%2C%22language_code%22%3A%22en%22%2C%22allows_write_to_pm%22%3Atrue%2C%22photo_url%22%3A%22https%3A%5C%2F%5C%2Ft.me%5C%2Fi%5C%2Fuserpic%5C%2F320%5C%2FWPJ2z4bxPl8diYtCXEr6rVUrCkaUI1AHAMcH3ZnHnOo.svg%22%7D&auth_date=1778827026&signature=Tcx2JAXKGPjXOd67twsaO-h4m7EKb4JJtQySW5bgSFm1yli15As7EoH1JSx1FqrtA-jkTCNE71WmMvvcBau8Dw&hash=b0bb5fb71d8679de45a0bb8c253a1bd4e1cbdb46469ff85a2d80cb3e5155fe58';
+    console.log('init data', initData)
 
-      if (initData) {
-        // Save token in memory only
-        this.authService.setToken(initData);
-      }
-    
+    if (initData) {
+      // Save token in memory only
+      this.authService.setToken(initData);
+    }
+
   }
 
   //hide back btn in topbar tg
@@ -122,12 +146,12 @@ export class ProductList {
           const cartItem = currentCart.find(c => c.product.id === item.id);
           return { ...item, qty: cartItem ? cartItem.qty : 0 };
         });
-          // this.AllData = data?.map((item: any) => ({ ...item, qty: 0 }));
-          this.cdr.detectChanges();
-          console.log('all data', this.AllData);
+        // this.AllData = data?.map((item: any) => ({ ...item, qty: 0 }));
+        this.cdr.detectChanges();
+        console.log('all data', this.AllData);
       },
       error: (err) => {
-        console.log('API error:', err); 
+        console.log('API error:', err);
       }
     });
   }
@@ -170,9 +194,9 @@ export class ProductList {
   increase(p: any) {
     // p.qty++;
     // if(p.qty < p.max_per_order){
-      p.qty++;
-      this.cartService.setItemQty(p, p.qty);
-      this.cdr.detectChanges();
+    p.qty++;
+    this.cartService.setItemQty(p, p.qty);
+    this.cdr.detectChanges();
     // }
   }
 
@@ -180,7 +204,7 @@ export class ProductList {
   //decrease cart
   decrease(p: any) {
     if (p.qty > 0) p.qty--;
-    this.cartService.setItemQty(p, p.qty); 
+    this.cartService.setItemQty(p, p.qty);
     this.cdr.detectChanges();
   }
 
@@ -220,15 +244,15 @@ export class ProductList {
   //add data to cart
   // AddCart() {
   //   const selected = this.AllData.filter(item => item.qty > 0);
- 
+
   //   if (selected.length === 0) {
   //     console.log('No items selected');
   //     return;
   //   }
- 
+
   //   this.cartService.addMany(selected);
   //   console.log('Added to cart:', selected);
- 
+
   //   // Reset local quantities after adding
   //   this.AllData = this.AllData.map(item => ({ ...item, qty: 0 }));
   //   this.cdr.detectChanges();
@@ -239,10 +263,10 @@ export class ProductList {
       console.log('No items selected');
       return;
     }
-    
+
     this.router.navigate(['/checkout']);
   }
- 
+
 
   get totalItems() {
     return this.AllData.reduce((a, b) => a + b.qty, 0);
@@ -252,5 +276,5 @@ export class ProductList {
     return this.AllData.reduce((a, b) => a + (b.qty * b.effective_price), 0);
   }
 
-  
+
 }
